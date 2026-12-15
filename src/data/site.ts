@@ -3,12 +3,12 @@
 // No incluir teléfono, dirección exacta ni datos de clientes.
 
 export const profile = {
-  name: 'José Julián Pérez Bustamante',
-  shortName: 'Julián Pérez',
+  name: 'José Julian Pérez Bustamante',
+  shortName: 'Julian Pérez',
   role: 'Ciencia de datos aplicada',
   roleDetail: 'Machine learning · IA generativa · Productos de datos',
   location: 'Zona metropolitana de la CDMX',
-  availability: 'Disponible para prácticas de medio tiempo',
+  availability: 'Abierto a oportunidades como becario',
   languages: 'Español (nativo) · Inglés (B2)',
   email: 'pjosejulian0@gmail.com',
   github: 'https://github.com/PBJulian',
@@ -19,7 +19,7 @@ export const profile = {
     es: 'cv/Julian_Bustamante_CV_ES.pdf',
     en: 'cv/Julian_Bustamante_CV_EN.pdf',
   },
-  photoAlt: 'Retrato en blanco y negro de José Julián Pérez Bustamante, con lentes y chamarra de mezclilla',
+  photoAlt: 'Retrato en blanco y negro de José Julian Pérez Bustamante, con lentes y chamarra de mezclilla',
   description:
     'Estudiante de Ciencia de Datos en el IIMAS–UNAM. Construyo modelos validados, pipelines de datos y aplicaciones que convierten datos públicos y empresariales en decisiones.',
 };

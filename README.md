@@ -1,4 +1,4 @@
-# Portafolio — José Julián Pérez Bustamante
+# Portafolio — José Julian Pérez Bustamante
 
 Sitio estático en Astro, publicado en GitHub Pages: https://pbjulian.github.io/portafolio/
 
