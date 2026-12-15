@@ -1,0 +1,141 @@
+---
+import { ArrowUpRight, Download } from '@lucide/astro';
+import { profile } from '../data/site';
+import { url } from '../lib/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="contact" id="contacto">
+  <div class="wrap">
+    <p class="mono reveal">Contacto</p>
+    <h2 class="contact__title display reveal" style="--d:80ms">
+      Hablemos de<br /><em>datos</em> que se usan.
+    </h2>
+
+    <div class="contact__grid">
+      <div class="reveal" style="--d:140ms">
+        <p class="contact__lead">
+          Busco prácticas de medio tiempo en ciencia de datos, machine learning o inteligencia de negocios. La forma
+          más rápida de contactarme es por correo.
+        </p>
+        <a class="contact__email" href={`mailto:${profile.email}`}>
+          <span>{profile.email}</span>
+          <ArrowUpRight size={28} aria-hidden="true" />
+        </a>
+      </div>
+
+      <ul class="contact__list reveal" style="--d:200ms">
+        <li>
+          <span class="mono">GitHub</span>
+          <a class="link" href={profile.github} target="_blank" rel="noopener noreferrer">
+            {profile.githubHandle}<ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </li>
+        <li>
+          <span class="mono">LinkedIn</span>
+          <a class="link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            {profile.linkedinHandle}<ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </li>
+        <li>
+          <span class="mono">CV</span>
+          <span class="contact__cv">
+            <a class="link" href={url(profile.cv.es)} download>
+              Español (PDF)<Download size={15} aria-hidden="true" />
+            </a>
+            <a class="link" href={url(profile.cv.en)} download>
+              English (PDF)<Download size={15} aria-hidden="true" />
+            </a>
+          </span>
+        </li>
+        <li>
+          <span class="mono">Ubicación</span>
+          <span>{profile.location}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="contact__foot">
+      <span class="mono">© {year} {profile.name}</span>
+      <a class="mono link" href="#contenido">Volver arriba ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .contact {
+    padding-top: clamp(5rem, 12vw, 10rem);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .contact__title {
+    margin-top: 1.5rem;
+    font-size: clamp(3.25rem, 2rem + 7vw, 9.5rem);
+  }
+  .contact__grid {
+    display: grid;
+    gap: 3rem;
+    margin-top: clamp(3rem, 7vw, 5rem);
+  }
+  .contact__lead {
+    max-width: 42ch;
+    color: var(--muted);
+  }
+  .contact__email {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1rem + 2.6vw, 3rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .contact__email:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .contact__email :global(svg) {
+    transition: transform 0.35s var(--ease);
+  }
+  .contact__email:hover :global(svg) {
+    transform: translate(3px, -3px);
+  }
+  .contact__list li {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .contact__list li:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .contact__cv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  .contact__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(4rem, 10vw, 8rem);
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 900px) {
+    .contact__grid {
+      grid-template-columns: 1.3fr 1fr;
+      align-items: end;
+    }
+  }
+</style>

@@ -1,0 +1,199 @@
+---
+import { Menu, X } from '@lucide/astro';
+import { profile } from '../data/site';
+import { url } from '../lib/url';
+
+const links = [
+  { label: 'Trabajo', href: url('#trabajo') },
+  { label: 'Sobre mí', href: url('#sobre-mi') },
+  { label: 'Trayectoria', href: url('#trayectoria') },
+  { label: 'Contacto', href: url('#contacto') },
+];
+---
+
+<header class="nav" data-nav>
+  <div class="nav__inner wrap">
+    <a class="nav__mark" href={url()} aria-label="Inicio">
+      <span class="nav__mono">JP</span>
+      <span class="nav__name">{profile.shortName}</span>
+    </a>
+
+    <nav class="nav__links" aria-label="Principal">
+      {links.map((l) => <a class="link" href={l.href}>{l.label}</a>)}
+      <a class="nav__cv btn" href={url(profile.cv.es)} download>CV</a>
+    </nav>
+
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-movil" data-toggle>
+      <span class="visually-hidden" data-toggle-label>Abrir menú</span>
+      <Menu size={22} class="icon-open" aria-hidden="true" />
+      <X size={22} class="icon-close" aria-hidden="true" />
+    </button>
+  </div>
+
+  <div class="nav__panel" id="menu-movil" hidden data-panel>
+    <nav class="wrap" aria-label="Menú móvil">
+      <ol>
+        {
+          links.map((l, i) => (
+            <li>
+              <a href={l.href} data-close>
+                <span class="mono">0{i + 1}</span>
+                <span class="display">{l.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="nav__panel-foot">
+        <a class="btn btn--solid" href={url(profile.cv.es)} download data-close>Descargar CV</a>
+        <a class="btn" href={`mailto:${profile.email}`}>Escribirme</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  .nav.is-scrolled,
+  .nav.is-open {
+    background: rgb(10 10 10 / 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: var(--line);
+  }
+  .nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4.25rem;
+  }
+  .nav__mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+  }
+  .nav__mono {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s;
+  }
+  .nav__mark:hover .nav__mono {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .nav__name {
+    font-size: 0.9375rem;
+  }
+  .nav__links {
+    display: none;
+    align-items: center;
+    gap: 2rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .nav__links a.link:hover {
+    color: var(--text);
+  }
+  .nav__cv {
+    min-height: 2.25rem;
+    padding: 0.5rem 1rem;
+    color: var(--text);
+  }
+  .nav__toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
+    background: none;
+    border: 0;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .nav__toggle .icon-close,
+  .nav.is-open .nav__toggle .icon-open {
+    display: none;
+  }
+  .nav.is-open .nav__toggle .icon-close {
+    display: block;
+  }
+
+  .nav__panel {
+    height: calc(100dvh - 4.25rem);
+    overflow-y: auto;
+    border-top: 1px solid var(--line);
+  }
+  .nav__panel ol {
+    padding-block: 2rem;
+  }
+  .nav__panel li a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav__panel .display {
+    font-size: clamp(2.5rem, 10vw, 3.5rem);
+  }
+  .nav__panel-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 860px) {
+    .nav__links {
+      display: flex;
+    }
+    .nav__toggle,
+    .nav__panel {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = nav?.querySelector<HTMLButtonElement>('[data-toggle]');
+  const panel = nav?.querySelector<HTMLElement>('[data-panel]');
+  const label = nav?.querySelector<HTMLElement>('[data-toggle-label]');
+
+  if (nav && toggle && panel && label) {
+    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle('is-open', open);
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    panel.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia('(min-width: 860px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+</script>

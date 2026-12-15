@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Página no encontrada">
+  <section class="wrap nf">
+    <p class="mono">Error 404</p>
+    <h1 class="display">Esta página<br /><em>no existe</em>.</h1>
+    <a class="btn btn--solid" href={url()}>Volver al inicio</a>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 80svh;
+    display: grid;
+    align-content: center;
+    gap: 2rem;
+    padding-top: 6rem;
+  }
+  .nf h1 {
+    font-size: clamp(3.5rem, 2rem + 8vw, 9rem);
+  }
+  .nf .btn {
+    justify-self: start;
+  }
+</style>

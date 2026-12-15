@@ -1,0 +1,517 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { ArrowLeft, ArrowUpRight, Lock } from '@lucide/astro';
+import Base from '../../layouts/Base.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
+import { projects, type Project } from '../../data/projects';
+import { url } from '../../lib/url';
+
+export const getStaticPaths = (() =>
+  projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, index: i, next: projects[(i + 1) % projects.length] },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  index: number;
+  next: Project;
+}
+
+const { project: p, index, next } = Astro.props;
+const n = String(index + 1).padStart(2, '0');
+
+const meta = [
+  { k: 'Contexto', v: p.context },
+  ...(p.year ? [{ k: 'Año', v: p.year }] : []),
+  { k: 'Equipo', v: p.team },
+  { k: 'Tipo', v: p.kind },
+];
+---
+
+<Base title={p.title} description={p.summary}>
+  <article class="case">
+    <!-- Encabezado -->
+    <header class="case__head wrap">
+      <a class="back link mono fade-in" href={url('#trabajo')}>
+        <ArrowLeft size={14} aria-hidden="true" /> Todos los proyectos
+      </a>
+      <p class="mono case__kicker fade-in" style="--d:100ms">
+        Caso {n} · {p.category}
+        {p.badge && <span class="case__badge"> · {p.badge}</span>}
+      </p>
+      <h1 class="case__title display">
+        <span class="rise"><span style="--d:150ms">{p.title}</span></span>
+      </h1>
+      <p class="case__tagline lede fade-in" style="--d:450ms">{p.tagline}</p>
+
+      <dl class="case__meta fade-in" style="--d:600ms">
+        {
+          meta.map((m) => (
+            <div>
+              <dt class="mono">{m.k}</dt>
+              <dd>{m.v}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt class="mono">Enlaces</dt>
+          <dd class="case__links">
+            {
+              p.links.length ? (
+                p.links.map((l) => (
+                  <a class="link" href={l.href} target="_blank" rel="noopener noreferrer">
+                    {l.label}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                ))
+              ) : (
+                <span class="muted case__private">
+                  <Lock size={14} aria-hidden="true" /> Repositorio privado
+                </span>
+              )
+            }
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="wrap case__cover fade-in" style="--d:700ms">
+      <ProjectMedia project={p} eager sizes="(min-width: 1400px) 1300px, 100vw" />
+      {p.cover && <p class="caption mono">{p.cover.caption}</p>}
+      {p.privacyNote && <p class="caption case__note">{p.privacyNote}</p>}
+    </div>
+
+    <!-- Nivel 1: resumen para cualquier lector -->
+    <section class="wrap block" aria-labelledby="resumen">
+      <h2 id="resumen" class="mono block__label reveal">Resumen</h2>
+      <div class="block__body">
+        <p class="case__summary reveal">{p.summary}</p>
+        <div class="two">
+          <div class="reveal">
+            <h3 class="mono">El reto</h3>
+            <p>{p.challenge}</p>
+          </div>
+          <div class="reveal" style="--d:100ms">
+            <h3 class="mono">La solución</h3>
+            <p>{p.solution}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {
+      p.contribution.length > 0 && (
+        <section class="wrap block" aria-labelledby="aporte">
+          <h2 id="aporte" class="mono block__label reveal">Mi aporte</h2>
+          <div class="block__body">
+            <p class="muted small reveal">{p.team}. Esto es lo que hice yo:</p>
+            <ol class="contrib">
+              {p.contribution.map((c, i) => (
+                <li class="reveal" style={`--d:${i * 80}ms`}>
+                  <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                  <p>{c}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      p.results.length > 0 && (
+        <section class="wrap block" aria-labelledby="resultados">
+          <h2 id="resultados" class="mono block__label reveal">Resultados</h2>
+          <ul class="block__body results">
+            {p.results.map((r, i) => (
+              <li class="reveal" style={`--d:${i * 80}ms`}>
+                <span class="results__value display">{r.value}</span>
+                <span class="results__label">{r.label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="wrap block" aria-labelledby="funciones">
+      <h2 id="funciones" class="mono block__label reveal">Qué hace</h2>
+      <ul class="block__body features">
+        {p.features.map((f, i) => <li class="reveal" style={`--d:${i * 60}ms`}>{f}</li>)}
+      </ul>
+    </section>
+
+    <!-- Nivel 2: detalle técnico -->
+    <section class="tech" aria-labelledby="tecnico">
+      <div class="wrap">
+        <header class="tech__head reveal">
+          <p class="mono">Para perfiles técnicos</p>
+          <h2 id="tecnico" class="display">Cómo está <em class="accent-italic">construido</em>.</h2>
+        </header>
+
+        <div class="block">
+          <h3 class="mono block__label reveal">Arquitectura</h3>
+          <ol class="block__body flow">
+            {
+              p.architecture.map((step, i) => (
+                <li class="reveal" style={`--d:${i * 60}ms`}>
+                  <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{step}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="block">
+          <h3 class="mono block__label reveal">Decisiones</h3>
+          <div class="block__body decisions">
+            {
+              p.decisions.map((d, i) => (
+                <div class="reveal" style={`--d:${(i % 2) * 80}ms`}>
+                  <h4>{d.title}</h4>
+                  <p>{d.body}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="block">
+          <h3 class="mono block__label reveal">Tecnologías</h3>
+          <dl class="block__body stack">
+            {
+              p.stack.map((s) => (
+                <div class="reveal">
+                  <dt>{s.name}</dt>
+                  <dd>{s.role}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        {
+          p.gallery.length > 0 && (
+            <div class="gallery">
+              {p.gallery.map((g, i) => (
+                <figure class="reveal" style={`--d:${i * 100}ms`}>
+                  <div class:list={['gallery__frame', { 'gallery__frame--light': g.light }]}>
+                    <Image src={g.src} alt={g.alt} widths={[640, 960, 1400]} sizes="(min-width: 900px) 50vw, 100vw" />
+                  </div>
+                  <figcaption class="caption mono">{g.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- Siguiente -->
+    <nav class="next" aria-label="Siguiente proyecto">
+      <a class="wrap next__link" href={url(`proyectos/${next.slug}`)}>
+        <span class="mono">Siguiente caso</span>
+        <span class="next__title display">{next.title}<ArrowUpRight size={48} aria-hidden="true" /></span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .case__head {
+    padding-top: 8rem;
+  }
+  .back {
+    color: var(--muted);
+    text-transform: none;
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  .case__kicker {
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .case__badge {
+    color: var(--accent);
+  }
+  .case__title {
+    margin-top: 1.25rem;
+    font-size: clamp(3rem, 1.2rem + 7.5vw, 9rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    max-width: 16ch;
+  }
+  .case__tagline {
+    margin-top: 1.75rem;
+    max-width: 44ch;
+    color: var(--muted);
+  }
+  .case__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--line);
+  }
+  .case__meta dd {
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+  }
+  .case__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  .case__private {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .case__cover {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  /* En el caso se muestra la captura completa, sin recortar */
+  .case__cover :global(.media:has(img)) {
+    aspect-ratio: auto;
+  }
+  .case__cover :global(.media:has(img) img) {
+    height: auto;
+  }
+  .caption {
+    margin-top: 0.85rem;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    color: var(--faint);
+  }
+  .case__note {
+    max-width: 70ch;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* Bloques con etiqueta lateral */
+  .block {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: clamp(3rem, 7vw, 5rem);
+    background: linear-gradient(var(--line), var(--line)) bottom center / 100% 1px no-repeat;
+  }
+  /* En bloques que llevan .wrap, la línea respeta los márgenes laterales */
+  .wrap.block {
+    background-size: calc(100% - 2 * var(--gutter)) 1px;
+  }
+  .block__label {
+    color: var(--accent);
+  }
+  @media (min-width: 900px) {
+    .block {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+
+  .case__summary {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.9rem);
+    line-height: 1.15;
+    max-width: 30ch;
+  }
+  .two {
+    display: grid;
+    gap: 2rem 3.5rem;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  .two h3 {
+    margin-bottom: 0.75rem;
+  }
+  .two p {
+    color: var(--muted);
+  }
+  @media (min-width: 760px) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .small {
+    font-size: 0.9375rem;
+  }
+  .contrib {
+    margin-top: 1.25rem;
+  }
+  .contrib li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .contrib p {
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+    max-width: 60ch;
+  }
+
+  .results {
+    display: grid;
+    gap: 2.5rem 3rem;
+  }
+  .results li {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+  .results__value {
+    font-size: clamp(3.5rem, 2.4rem + 4vw, 6rem);
+    line-height: 0.9;
+    color: var(--text);
+  }
+  .results__label {
+    max-width: 34ch;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  @media (min-width: 760px) {
+    .results {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .features {
+    display: grid;
+    gap: 0;
+  }
+  .features li {
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+    max-width: 70ch;
+  }
+  .features li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Detalle técnico */
+  .tech {
+    margin-top: clamp(4rem, 9vw, 7rem);
+    padding-top: clamp(4rem, 9vw, 7rem);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .tech__head h2 {
+    margin-top: 1rem;
+    font-size: clamp(2.75rem, 2rem + 4vw, 5.5rem);
+  }
+  .tech .block:last-of-type {
+    background: none;
+  }
+  .flow {
+    counter-reset: f;
+  }
+  .flow li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding-block: 0.95rem;
+    border-top: 1px solid var(--line);
+  }
+  .flow li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0.55rem;
+    bottom: -0.45rem;
+    width: 1px;
+    height: 0.9rem;
+    background: var(--accent);
+  }
+  .decisions {
+    display: grid;
+    gap: 2rem 3.5rem;
+  }
+  .decisions h4 {
+    font-weight: 500;
+    font-size: 1.0625rem;
+  }
+  .decisions p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+  @media (min-width: 760px) {
+    .decisions {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .stack div {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+  .stack dt {
+    font-weight: 500;
+  }
+  .stack dd {
+    color: var(--muted);
+  }
+  @media (min-width: 760px) {
+    .stack div {
+      grid-template-columns: 16rem 1fr;
+    }
+  }
+
+  .gallery {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+  .gallery__frame {
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  .gallery__frame--light {
+    background: #f6f5f1;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+  }
+  .gallery__frame :global(img) {
+    width: 100%;
+  }
+  @media (min-width: 900px) {
+    .gallery {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  /* Siguiente */
+  .next {
+    border-top: 1px solid var(--line);
+  }
+  .next__link {
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(4rem, 10vw, 8rem);
+  }
+  .next__title {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: clamp(2.5rem, 1.5rem + 5vw, 7rem);
+    line-height: 1;
+    transition: color 0.4s var(--ease);
+  }
+  .next__title :global(svg) {
+    flex: none;
+    transition: transform 0.5s var(--ease);
+  }
+  .next__link:hover .next__title {
+    color: var(--accent);
+  }
+  .next__link:hover .next__title :global(svg) {
+    transform: translate(6px, -6px);
+  }
+</style>

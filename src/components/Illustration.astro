@@ -1,0 +1,105 @@
+---
+// Ilustraciones vectoriales para proyectos sin capturas públicas.
+// Se marcan siempre como ilustración para no hacerlas pasar por capturas reales.
+interface Props {
+  kind: 'hex' | 'graph';
+  label: string;
+}
+const { kind, label } = Astro.props;
+
+// Rejilla hexagonal determinista (sin aleatoriedad entre builds).
+const hexes: { x: number; y: number; o: number; hot: boolean }[] = [];
+if (kind === 'hex') {
+  const r = 26;
+  const w = Math.sqrt(3) * r;
+  const h = 1.5 * r;
+  for (let row = 0; row < 14; row++) {
+    for (let col = 0; col < 22; col++) {
+      const x = col * w + (row % 2 ? w / 2 : 0);
+      const y = row * h;
+      const cx = 520, cy = 300;
+      const d = Math.hypot(x - cx, y - cy);
+      const wave = (Math.sin(col * 0.9 + row * 0.6) + 1) / 2;
+      const o = Math.max(0.04, 0.55 - d / 900) * (0.45 + wave * 0.55);
+      const hot = (col * 7 + row * 13) % 29 === 0 && d < 340;
+      hexes.push({ x, y, o, hot });
+    }
+  }
+}
+const hexPath = (x: number, y: number, r = 24) =>
+  Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 180) * (60 * i - 30);
+    return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+
+const agents = ['Agente · tipo A', 'Agente · tipo B', 'Agente · tipo C', 'Agente · tipo D'];
+---
+
+<div class="illus" role="img" aria-label={label}>
+  {
+    kind === 'hex' && (
+      <svg viewBox="0 0 1040 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        {hexes.map((hx) => (
+          <polygon
+            points={hexPath(hx.x, hx.y)}
+            fill={hx.hot ? 'var(--accent)' : 'var(--text)'}
+            fill-opacity={hx.hot ? 0.85 : +(hx.o * 0.35).toFixed(3)}
+            stroke="var(--text)"
+            stroke-opacity={+(hx.o * 0.5).toFixed(3)}
+            stroke-width="1"
+          />
+        ))}
+      </svg>
+    )
+  }
+  {
+    kind === 'graph' && (
+      <svg viewBox="0 0 1040 620" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="graph">
+        <g stroke="var(--line-strong)" stroke-width="1.2" fill="none">
+          {agents.map((_, i) => (
+            <>
+              <path d={`M210 310 C 330 310, 340 ${130 + i * 120}, 440 ${130 + i * 120}`} />
+              <path d={`M600 ${130 + i * 120} C 700 ${130 + i * 120}, 700 310, 800 310`} />
+            </>
+          ))}
+        </g>
+        <g font-family="var(--font-mono)" font-size="15" letter-spacing="1" fill="var(--muted)">
+          <rect x="70" y="270" width="140" height="80" rx="4" fill="var(--surface-2)" stroke="var(--line-strong)" />
+          <text x="140" y="316" text-anchor="middle">OCR · VISIÓN</text>
+          {agents.map((a, i) => (
+            <g>
+              <rect x="440" y={100 + i * 120} width="160" height="60" rx="30" fill="var(--bg)" stroke="var(--line-strong)" />
+              <text x="520" y={135 + i * 120} text-anchor="middle" fill="var(--text)">{a.toUpperCase()}</text>
+            </g>
+          ))}
+          <rect x="800" y="270" width="170" height="80" rx="4" fill="var(--accent)" />
+          <text x="885" y="305" text-anchor="middle" fill="var(--accent-ink)">AUDITOR</text>
+          <text x="885" y="327" text-anchor="middle" fill="var(--accent-ink)" font-size="12">ARCHIVO · PÁG · CITA</text>
+        </g>
+      </svg>
+    )
+  }
+  <span class="illus__tag mono">Ilustración · sin capturas públicas</span>
+</div>
+
+<style>
+  .illus {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  .illus svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .illus__tag {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.85rem;
+    font-size: 0.6875rem;
+    color: var(--faint);
+  }
+</style>

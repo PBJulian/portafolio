@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+import Illustration from './Illustration.astro';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+  sizes?: string;
+}
+const { project, eager = false, sizes = '(min-width: 900px) 60vw, 100vw' } = Astro.props;
+---
+
+<div class="media" style={`view-transition-name: media-${project.slug}`}>
+  {
+    project.cover ? (
+      <Image
+        src={project.cover.src}
+        alt={project.cover.alt}
+        widths={[640, 960, 1280, 1800]}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        class:list={['media__img', { 'media__img--light': project.cover.light }]}
+      />
+    ) : (
+      project.illustration && (
+        <Illustration kind={project.illustration} label={`Ilustración del proyecto ${project.title}`} />
+      )
+    )
+  }
+</div>
+
+<style>
+  .media {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-2);
+    aspect-ratio: 16 / 10;
+  }
+  .media :global(.illus) {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .media__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transition: transform 1.2s var(--ease), filter 0.8s var(--ease);
+  }
+  /* Las capturas claras se atenúan un poco para convivir con el fondo negro. */
+  .media__img--light {
+    filter: brightness(0.9) saturate(0.9);
+  }
+</style>

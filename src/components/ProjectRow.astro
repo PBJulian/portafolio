@@ -1,0 +1,146 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import type { Project } from '../data/projects';
+import { url } from '../lib/url';
+import ProjectMedia from './ProjectMedia.astro';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+const { project, index } = Astro.props;
+const n = String(index + 1).padStart(2, '0');
+const href = url(`proyectos/${project.slug}`);
+const flip = index % 2 === 1;
+---
+
+<article class:list={['row', { 'row--flip': flip }]}>
+  <a class="row__media reveal" href={href} tabindex="-1" aria-hidden="true">
+    <ProjectMedia project={project} />
+  </a>
+
+  <div class="row__body reveal" style="--d:120ms">
+    <div class="row__top">
+      <span class="row__num display" aria-hidden="true">{n}</span>
+      <div class="row__meta">
+        <span class="mono">{project.category}</span>
+        {project.badge && <span class="row__badge mono">{project.badge}</span>}
+      </div>
+    </div>
+
+    <h3 class="row__title display">
+      <a href={href}>{project.title}</a>
+    </h3>
+    <p class="row__context mono">{project.context}{project.year && ` · ${project.year}`}</p>
+    <p class="row__summary">{project.summary}</p>
+
+    <ul class="tags row__stack" aria-label="Tecnologías principales">
+      {project.stack.slice(0, 4).map((s) => <li class="mono">{s.name}</li>)}
+    </ul>
+
+    <a class="btn row__cta" href={href}>
+      Ver el caso<span class="visually-hidden">: {project.title}</span>
+      <ArrowUpRight size={16} aria-hidden="true" />
+    </a>
+  </div>
+</article>
+
+<style>
+  .row {
+    display: grid;
+    gap: 2rem;
+    padding-block: clamp(3rem, 7vw, 6rem);
+    border-top: 1px solid var(--line);
+  }
+  .row:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .row__media {
+    display: block;
+  }
+  .row__media :global(.media) {
+    transition: clip-path 1s var(--ease);
+    clip-path: inset(0 0 0 0);
+  }
+  .row:hover .row__media :global(.media__img) {
+    transform: scale(1.035);
+  }
+  .row:hover .row__media :global(.media) {
+    clip-path: inset(1.2% 1.2% 1.2% 1.2%);
+  }
+
+  .row__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .row__num {
+    font-size: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--line-strong);
+    transition: color 0.5s var(--ease), -webkit-text-stroke-color 0.5s;
+  }
+  .row:hover .row__num {
+    color: var(--accent);
+    -webkit-text-stroke-color: var(--accent);
+  }
+  .row__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    text-align: right;
+  }
+  .row__badge {
+    color: var(--accent);
+  }
+  .row__title {
+    margin-top: 1.75rem;
+    font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4rem);
+    line-height: 1;
+  }
+  .row__title a {
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 0% 2px;
+    background-position: 0 92%;
+    background-repeat: no-repeat;
+    transition: background-size 0.6s var(--ease);
+  }
+  .row:hover .row__title a,
+  .row__title a:focus-visible {
+    background-size: 100% 2px;
+  }
+  .row__context {
+    margin-top: 0.85rem;
+    text-transform: none;
+    letter-spacing: 0.01em;
+  }
+  .row__summary {
+    margin-top: 1.5rem;
+    max-width: 46ch;
+    color: var(--muted);
+  }
+  .row__stack {
+    margin-top: 1.5rem;
+  }
+  .row__stack li {
+    color: var(--text);
+  }
+  .row__cta {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .row {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+      align-items: center;
+    }
+    .row--flip .row__media {
+      order: 2;
+    }
+  }
+</style>
