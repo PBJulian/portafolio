@@ -43,7 +43,7 @@ export const experience: ExperienceItem[] = [
   {
     org: 'BINSHAR',
     role: 'Desarrollador Full Stack (Backend y Datos)',
-    period: 'Nov 2026 — Actual',
+    period: 'Nov 2026 — Dic 2026',
     context: 'Startup fintech · Plataforma de conciliación bancaria',
     points: [
       'Construí una prueba de concepto de ingesta que lleva exportaciones contables heterogéneas (ERP, CONTPAQi, CONAC; .xlsx, .csv y PDF) a un modelo canónico, con reglas que detectan la tabla, los encabezados, los totales y el ruido de página.',
