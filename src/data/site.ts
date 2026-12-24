@@ -68,7 +68,7 @@ export const experience: ExperienceItem[] = [
 export const education = {
   school: 'IIMAS, UNAM',
   degree: 'Licenciatura en Ciencia de Datos',
-  period: 'Ago 2025 — 2027 (esperado)',
+  period: 'Ago 2025 — Dic 2027 (esperado)',
   detail: 'Promedio 9.0/10. Antes, seis semestres de Ingeniería en Computación en la Facultad de Ingeniería, UNAM.',
 };
 
